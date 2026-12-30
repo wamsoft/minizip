@@ -7,11 +7,14 @@
  */
 class Zip {
 
-        // 圧縮メソッド定義
-        CompressionMethodStore   = 0; // 圧縮しない
-        CompressionMethodDeflate = 1; // DEFLATE圧縮を行う（デフォルト）
-        CompressionMethodBzip2   = 2; // BZIP2圧縮を行う
-        CompressionMethodLzma    = 3; // LZMA圧縮を行う
+	/** 圧縮しない */
+	const CompressionMethodStore   = 0;
+	/** DEFLATE 圧縮を行う (add の既定) */
+	const CompressionMethodDeflate = 8;
+	/** BZIP2 圧縮を行う */
+	const CompressionMethodBzip2   = 12;
+	/** LZMA 圧縮を行う */
+	const CompressionMethodLzma    = 14;
   
 	/**
 	 * コンストラクタ
@@ -34,15 +37,15 @@ class Zip {
 	 * アーカイブにファイルを追加します
 	 * @param srcfile 追加するファイル（吉里吉里ストレージ名）
 	 * @param destfile アーカイブ中での名前(アーカイブ内パス名）
-	 * @param deflateLevel 圧縮レベル 0(無圧縮) ～ 9(最大圧縮) 省略時は 6になる
+	 * @param compressLevel 圧縮レベル 0(無圧縮) ～ 9(最大圧縮) 省略時は 6になる
 	 * @param password 暗号化パスワード指定
-         * @param compressionMethod 圧縮メソッド
+         * @param compressionMethod 圧縮メソッド (CompressionMethodXXX)。圧縮レベルが 0 のときは無圧縮になる
 	 * @param clearDate 日付指定を空にする指定。デフォルトはファイルの日付を格納
 	 * @return 追加に成功したら true
 	 * @throw Exception ZIPファイルが開かれてない場合
 	 * @throw Exception 追加するファイルが存在しない場合
 	 */
-        function add(srcfile, destfile, commpressLevel=void, password=void, compressionMethod = Zip.CompressionMethodDeflate, clearDate=false);
+        function add(srcfile, destfile, compressLevel=void, password=void, compressionMethod = Zip.CompressionMethodDeflate, clearDate=false);
 
 	/**
 	 * ZIPアーカイブをクローズします
