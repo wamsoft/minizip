@@ -2,6 +2,10 @@
   "name": "minizip",
   "version": "0.0.1",
   "dependencies": [
-    "minizip-ng"
+    {
+      "name": "minizip-ng",
+      "default-features": false,
+      "features": [ "zlib", "bzip2", "lzma", "pkcrypt", "wzaes" ]
+    }
   ]
 }
