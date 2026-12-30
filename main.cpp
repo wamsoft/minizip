@@ -158,10 +158,12 @@ public:
 		}
 		// overwrite == 1 は新規作成 (上書き)
 
-		// 出力ストリームを開いて mz_stream にラップ
+		// 出力ストリームを開いて mz_stream にラップ。
+		// 追記では既存の目次を読んでから、その位置へ書き足すので、読み書き両用で開く
+		// (TJS_BS_APPEND は書き込み専用になる)
 		iTJSBinaryStream *bs = NULL;
 		try {
-			bs = TVPCreateStream(filename, append ? TJS_BS_APPEND : TJS_BS_WRITE);
+			bs = TVPCreateStream(filename, append ? TJS_BS_UPDATE : TJS_BS_WRITE);
 		} catch(...) {
 			bs = NULL;
 		}
@@ -271,12 +273,9 @@ public:
 		// mz_zip_writer の設定
 		mz_zip_writer_set_compress_method(self->zw, (uint16_t)((compressLevel != 0) ? compressionMethod : MZ_COMPRESS_METHOD_STORE));
 		mz_zip_writer_set_compress_level(self->zw, (int16_t)compressLevel);
-		if (usePassword) {
-			NarrowString npass(password);
-			mz_zip_writer_set_password(self->zw, (const char*)npass);
-		} else {
-			mz_zip_writer_set_password(self->zw, NULL);
-		}
+		// minizip-ng はパスワードのポインタを保持するだけなので、処理が終わるまで npass を残す
+		NarrowString npass(usePassword ? password : ttstr());
+		mz_zip_writer_set_password(self->zw, (const char*)npass);
 
 		// エントリ情報
 		NarrowString nname(destname, true);
@@ -475,12 +474,9 @@ public:
 
 		NarrowString nsrc(srcname, self->utf8);
 		if (mz_zip_reader_locate_entry(self->zr, (const char*)nsrc, CASESENSITIVITY ? 0 : 1) == MZ_OK) {
-			if (usePassword) {
-				NarrowString npass(password);
-				mz_zip_reader_set_password(self->zr, (const char*)npass);
-			} else {
-				mz_zip_reader_set_password(self->zr, NULL);
-			}
+			// minizip-ng はパスワードのポインタを保持するだけなので、処理が終わるまで npass を残す
+			NarrowString npass(usePassword ? password : ttstr());
+			mz_zip_reader_set_password(self->zr, (const char*)npass);
 
 			iTJSBinaryStream *out = NULL;
 			try {
