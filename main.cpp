@@ -312,6 +312,7 @@ public:
 };
 
 #include <vector>
+#include "krkrz_log.h"
 
 /**
  * Zip 展開クラス
@@ -536,7 +537,7 @@ extern void doneZipStorage();
  */
 static void PreRegistCallback()
 {
-	TVPAddImportantLog(ttstr(copyright));
+	KRKRZ_LOG_DEBUG(ttstr(copyright));
 	initZipStorage();
 }
 
